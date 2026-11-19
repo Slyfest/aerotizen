@@ -9,10 +9,9 @@ export const AuroraIcon = ({ app, title, badge = false }: { app: AuroraApp; titl
     class={styles.tile + (badge ? " " + styles.badge : "")}
     data-aurora-tile
     aria-hidden="true"
-    style={{ background: auroraRestBackground(app) }}
+    style={{ background: badge ? "rgb(18, 20, 27)" : auroraRestBackground() }}
   >
-    {/* The brighter focus colours sit on top and fade in when the tile is focused. If a TV ever
-        fails to show this layer, tiles simply stay calm instead of all looking focused. */}
+    {/* The app's colour sits on top and fades in only when the tile is focused (always on badges). */}
     <div class={styles.focus} style={{ background: auroraFocusBackground(app) }} />
     <svg
       class={styles.glyph}

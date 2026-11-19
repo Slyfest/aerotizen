@@ -10,6 +10,7 @@ import type { HomeEnvironment } from "../../types";
 import { AllAppsHint } from "../AllAppsHint/AllAppsHint";
 import { AppActionsMenu } from "../AppActionsMenu/AppActionsMenu";
 import { AppGrid } from "../AppGrid/AppGrid";
+import { AuroraRoomTint } from "../AuroraRoomTint/AuroraRoomTint";
 import { ConnectionBox } from "../ConnectionBox/ConnectionBox";
 import { ContinueWatchingRow } from "../ContinueWatchingRow/ContinueWatchingRow";
 import { HomeControl } from "../HomeControl/HomeControl";
@@ -131,6 +132,7 @@ export const Home = ({ env, onBackdropVisibilityChange }: Props) => {
       data-scroll-mode={scrollMode}
       data-expanded={settings.clockLayout === "custom" ? "true" : "false"}
     >
+      <AuroraRoomTint env={env} />
       {ProgrammeFeature && showContinueWatching && (
         <ProgrammeFeature env={env} items={items} onBackdropVisibilityChange={showBackdrop} />
       )}

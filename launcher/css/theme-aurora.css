@@ -11,7 +11,8 @@ body[data-theme="aurora"] {
   --muted: rgba(201, 205, 212, 0.86);
   --focus-rgb: 244, 245, 247;
   --focus: rgb(var(--focus-rgb));
-  --focus-glow-rgb: 140, 160, 255;
+  /* The room carries the app colour now, so the focus glow is a neutral lift shadow. */
+  --focus-glow-rgb: 0, 0, 0;
 
   --header-tab-surface: transparent;
   --header-tab-border: transparent;

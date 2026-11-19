@@ -29,8 +29,8 @@ type BootHost = Pick<
 
 const APP_REPORT_DEBOUNCE_MS = 1500;
 const STARTUP_REPORT_DELAY_MS = 1500;
-// Long enough for a soundbar on HDMI ARC to wake up, so the greeting is not cut off.
-const GREETING_DELAY_MS = 2000;
+// A short pause so the home screen is drawn first; long enough for most HDMI ARC soundbars to wake.
+const GREETING_DELAY_MS = 800;
 // Quick-start standby keeps the launcher in memory, so turning the TV on is not a fresh start.
 // Coming back after this long hidden is treated as the TV turning on.
 const WAKE_AFTER_HIDDEN_MS = 20 * 60 * 1000;

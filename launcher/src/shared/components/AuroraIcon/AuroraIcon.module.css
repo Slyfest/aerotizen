@@ -11,8 +11,9 @@
   justify-content: flex-start;
   padding-top: 25%;
   border-radius: inherit;
-  color: #fff;
+  color: rgba(244, 245, 247, 0.86);
   overflow: hidden;
+  transition: color var(--motion-duration-focus) ease-out;
 
   [data-theme="aurora"] & {
     display: flex;
@@ -31,6 +32,10 @@
   [data-focused="true"] & {
     opacity: 1;
   }
+}
+
+[data-focused="true"] .tile {
+  color: #fff;
 }
 
 .glyph {
@@ -68,4 +73,9 @@
   width: 56%;
   height: 56%;
   margin-top: 0;
+}
+
+/* Badges sit on artwork, so they always show their colour, on a solid base. */
+.badge .focus {
+  opacity: 1;
 }

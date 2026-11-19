@@ -439,111 +439,81 @@ export const AURORA_GLYPHS: Readonly<Record<string, readonly Element[]>> = {
 } as const;
 
 export interface AuroraApp {
-  /** Two-stop gradient behind the icon. */
-  readonly colors: readonly [string, string];
   readonly glyph: string;
+  /** The app's colour as an OKLCH hue in degrees; lightness and strength are shared by every app. */
+  readonly hue: number;
   /** Shorter name for the tile when the installed title is long, e.g. "Web Video Caster Receiver". */
   readonly label?: string;
-  /** Extra lightness for hues that turn brown when darkened, such as amber. */
-  readonly lift?: number;
   /** Root note in Hz for the open/back sounds. */
   readonly note: number;
-  /** Extra colour for hues that go dusty when calmed, such as amber. */
-  readonly richness?: number;
-  /** Focus glow, "r, g, b". */
-  readonly tint: string;
 }
 
-const app = (
-  glyph: string,
-  a: string,
-  b: string,
-  tint: string,
-  note: number,
-  label?: string,
-  lift?: number,
-  richness?: number,
-): AuroraApp => ({
-  glyph,
-  colors: [a, b],
-  tint,
-  note,
-  label,
-  lift,
-  richness,
-});
+const app = (glyph: string, hue: number, note: number, label?: string): AuroraApp => ({ glyph, hue, note, label });
 
 // Keys are app titles lower-cased with everything but letters and digits removed.
 const APPS: Readonly<Record<string, AuroraApp>> = {
-  youtube: app("video", "#ff7a59", "#d9306b", "255, 90, 90", 523.25),
-  spotify: app("bars", "#a8e063", "#1f9e7a", "90, 220, 140", 587.33),
-  // Amber goes brown when darkened and dusty pink when calmed, so it gets more of both light and colour.
-  webvideocaster: app("cast", "#f4b53a", "#e0952a", "255, 170, 80", 659.25, "Web Video Caster", 1.2, 1.9),
-  moonfin: app("library", "#b07cff", "#4f6bff", "170, 120, 255", 783.99),
-  moonlight: app("controller", "#5b7cff", "#2b2f8f", "120, 150, 255", 880),
-  jellyfin: app("server", "#9a7cff", "#3f4fb8", "150, 120, 255", 783.99),
-  internet: app("globe", "#6fc3ff", "#2f6fb8", "160, 190, 230", 523.25),
-  browser: app("globe", "#6fc3ff", "#2f6fb8", "160, 190, 230", 523.25),
-  steamlink: app("link", "#78aae6", "#2c4f8a", "120, 170, 230", 659.25),
-  twitch: app("live", "#aa82ff", "#55309e", "170, 130, 255", 587.33),
-  plex: app("reel", "#ffbe50", "#c46a12", "255, 190, 80", 698.46),
-  gallery: app("image", "#96d2ff", "#3a78b8", "150, 210, 255", 659.25),
-  smartthings: app("home", "#78c8ff", "#2a6fa8", "120, 200, 255", 587.33),
-  music: app("note", "#ff82aa", "#b83a6a", "255, 130, 170", 880),
+  youtube: app("video", 25, 523.25),
+  spotify: app("bars", 150, 587.33),
+  webvideocaster: app("cast", 72, 659.25, "Web Video Caster"),
+  moonfin: app("library", 305, 783.99),
+  moonlight: app("controller", 262, 880),
+  jellyfin: app("server", 290, 783.99),
+  internet: app("globe", 230, 523.25),
+  browser: app("globe", 230, 523.25),
+  steamlink: app("link", 245, 659.25),
+  twitch: app("live", 300, 587.33),
+  plex: app("reel", 80, 698.46),
+  gallery: app("image", 220, 659.25),
+  smartthings: app("home", 205, 587.33),
+  music: app("note", 350, 880),
 };
 
-// Tile colours are worked out here, so the TV paints plain gradients with no filters or blending.
-// Resting tiles keep each colour's hue but are darker and a little calmer; the focused tile is
-// close to the original. Working in hue/saturation/lightness keeps oranges amber instead of
-// letting them turn khaki or brown, which mixing towards grey did.
-const toHsl = (hex: string) => {
-  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
-  const max = Math.max(r, g, b);
-  const min = Math.min(r, g, b);
-  const l = (max + min) / 2;
-  const d = max - min;
-  if (!d) {
-    return [0, 0, l];
-  }
-  const s = d / (1 - Math.abs(2 * l - 1));
-  let h = (r - g) / d + 4;
-  if (max === r) {
-    h = ((g - b) / d) % 6;
-  } else if (max === g) {
-    h = (b - r) / d + 2;
-  }
-  return [(h * 60 + 360) % 360, s, l];
-};
-// Colours are written as rgb(), the format your TV has shown correctly; hsl() did not apply there.
-const tone = (hex: string, lightness: number, saturation: number) => {
-  const [h, s0, l0] = toHsl(hex);
-  const s = Math.min(1, s0 * saturation);
-  const l = Math.min(1, l0 * lightness);
-  const c = (1 - Math.abs(2 * l - 1)) * s;
-  const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
-  const m = l - c / 2;
-  const sector = Math.floor(h / 60) % 6;
-  const [r, g, b] = [
-    [c, x, 0],
-    [x, c, 0],
-    [0, c, x],
-    [0, x, c],
-    [x, 0, c],
-    [c, 0, x],
-  ][sector];
-  return "rgb(" + [r, g, b].map((v) => Math.round((v + m) * 255)).join(", ") + ")";
-};
-const gradient = (app: AuroraApp, lightness: number, saturation: number) =>
-  "linear-gradient(145deg, " +
-  tone(app.colors[0], lightness * (app.lift || 1), saturation * (app.richness || 1)) +
-  ", " +
-  tone(app.colors[1], lightness * (app.lift || 1), saturation * (app.richness || 1)) +
-  ")";
+// One colour rule for every app. Colours are picked in OKLCH, where equal lightness looks equally
+// bright to the eye whatever the hue, so no app shouts louder than another and none needs hand tuning.
+// STRENGTH is the one knob to tune on the TV: it sets how colourful every app's colour is.
+const STRENGTH = 0.12;
 
-// Your TV strengthens mid-tone colours a lot, so both states stay restrained: resting tiles are
-// almost neutral with a hint of the app's hue, and focus lifts the tile a step rather than lighting it up.
-export const auroraRestBackground = (app: AuroraApp) => gradient(app, 0.4, 0.3);
-export const auroraFocusBackground = (app: AuroraApp) => gradient(app, 0.6, 0.5);
+// Yellow and orange only look like themselves when light; at the lightness that suits blue or violet
+// they turn brown. So lightness rises smoothly as the hue nears yellow (about 95°).
+const warmLift = (hue: number) => {
+  const distance = Math.abs(((((hue - 95) % 360) + 540) % 360) - 180);
+  return 0.17 * Math.exp(-Math.pow(distance / 38, 2));
+};
+
+// OKLCH to sRGB, written as "r, g, b" for rgba(): the format your TV has shown correctly.
+const channels = (lightness: number, hue: number, strength = STRENGTH) => {
+  const L = lightness + warmLift(hue);
+  const a = strength * Math.cos((hue * Math.PI) / 180);
+  const b = strength * Math.sin((hue * Math.PI) / 180);
+  const l = Math.pow(L + 0.3963377774 * a + 0.2158037573 * b, 3);
+  const m = Math.pow(L - 0.1055613458 * a - 0.0638541728 * b, 3);
+  const s = Math.pow(L - 0.0894841775 * a - 1.291485548 * b, 3);
+  return [
+    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+    -0.0041960863 * l - 0.7034186147 * m + 1.707612701 * s,
+  ]
+    .map((value) => {
+      const linear = Math.max(0, Math.min(1, value));
+      const encoded = linear <= 0.0031308 ? 12.92 * linear : 1.055 * Math.pow(linear, 1 / 2.4) - 0.055;
+      return Math.round(encoded * 255);
+    })
+    .join(", ");
+};
+
+/** Every resting tile is the same quiet neutral glass, so the grid stays calm. */
+export const auroraRestBackground = () => "rgba(255, 255, 255, 0.07)";
+
+/** The focused tile takes a wash of its app's colour. */
+export const auroraFocusBackground = (app: AuroraApp) =>
+  "linear-gradient(160deg, rgba(" +
+  channels(0.6, app.hue) +
+  ", 0.62), rgba(" +
+  channels(0.5, app.hue + 12) +
+  ", 0.42))";
+
+/** The colour the room takes on while this app is focused, "r, g, b". */
+export const auroraRoomTint = (app: AuroraApp) => channels(0.5, app.hue);
 
 const key = (title: string) => title.toLowerCase().replace(/[^a-z0-9]/g, "");
 
