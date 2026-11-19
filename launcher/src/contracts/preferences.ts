@@ -43,6 +43,15 @@ export interface SettingsValues {
   homeCardColumns: number;
   homeLayout: HomeLayoutId;
   inputNames: Record<string, string>;
+  /** Random ID this TV uses with Jellyfin; created at first sign-in and kept. */
+  jellyfinDeviceId: string;
+  /** Jellyfin server address, e.g. 192.168.1.20:8096. */
+  jellyfinServer: string;
+  /** Access token from Quick Connect sign-in; empty when signed out. */
+  jellyfinToken: string;
+  /** The signed-in Jellyfin user, whose progress Continue Watching shows. */
+  jellyfinUserId: string;
+  jellyfinUserName: string;
   language: string;
   numerals: "latn" | "arab";
   performanceMode: boolean;

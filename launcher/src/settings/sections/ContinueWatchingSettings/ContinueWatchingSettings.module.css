@@ -14,3 +14,61 @@
 .hint {
   --settings-hint-margin: 20px 0;
 }
+
+.jellyfin {
+  width: 1100px;
+  margin-bottom: 32px;
+}
+
+.code {
+  margin: 24px 0 8px;
+}
+
+.status {
+  margin-top: 16px;
+}
+
+/* Large, with each character in its own box, so it can be read from the sofa and typed on a phone. */
+.codeValue {
+  display: flex;
+  white-space: nowrap;
+}
+
+.codeDigit {
+  display: flex;
+  flex: 0 0 76px;
+  width: 76px;
+  height: 96px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  background: var(--surface-control);
+  font-size: 60px;
+  font-weight: 600;
+}
+
+.codeDigit + .codeDigit {
+  -webkit-margin-start: 12px;
+}
+
+.actions {
+  display: flex;
+  margin-top: 24px;
+}
+
+.action {
+  --settings-control-focus-outline: 4px solid var(--settings-focus-border);
+
+  padding: 18px 28px;
+  border-radius: 14px;
+  background: var(--surface-control);
+  font-size: 27px;
+
+  &[data-disabled="true"] {
+    opacity: 0.5;
+  }
+}
+
+.action + .action {
+  -webkit-margin-start: 18px;
+}

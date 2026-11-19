@@ -33,6 +33,7 @@ import { createContinueWatchingPlatform } from "./platform/tizen/createContinueW
 import { createDeviceInfoPlatform } from "./platform/tizen/createDeviceInfoPlatform";
 import { createHomeWatcherPlatform } from "./platform/tizen/createHomeWatcherPlatform";
 import { createInputsPlatform } from "./platform/tizen/createInputsPlatform";
+import { createJellyfinContinueWatchingProvider } from "./platform/tizen/createJellyfinContinueWatchingProvider";
 import { createLauncherInstallPlatform } from "./platform/tizen/createLauncherInstallPlatform";
 import { createNativeNavigation } from "./platform/tizen/createNativeNavigation";
 import { createNetworkPlatform } from "./platform/tizen/createNetworkPlatform";
@@ -232,6 +233,12 @@ const continueWatching =
         runtime,
         createRequest: () => new XMLHttpRequest(),
         timers: window,
+      }),
+      // Before the Samsung provider, so Moonfin is read from Jellyfin rather than Samsung metadata.
+      createJellyfinContinueWatchingProvider({
+        runtime,
+        settings,
+        createRequest: () => new XMLHttpRequest(),
       }),
       createSamsungContinueWatchingProvider({
         catalog: appCatalog,

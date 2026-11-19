@@ -8,6 +8,10 @@ import type { SettingsSectionProps, SettingsServices } from "../../types";
 import { AppOption } from "../apps/AppOption/AppOption";
 
 import styles from "./ContinueWatchingSettings.module.css";
+import { JellyfinSignIn } from "./JellyfinSignIn";
+
+// Matches JELLYFIN_STORE_ID in createJellyfinContinueWatchingProvider.
+const JELLYFIN_SOURCE = "jellyfin";
 
 interface Props extends SettingsSectionProps {
   active: boolean;
@@ -18,6 +22,10 @@ interface Props extends SettingsSectionProps {
 
 export const ContinueWatchingSettings = ({ settings, actions, sources, message, active, describeApp }: Props) => {
   const { t } = useTranslation();
+  // Moonfin's list comes from Jellyfin, so it needs the server details once it is chosen.
+  const jellyfin = sources.find(
+    (source) => source.storeIds.includes(JELLYFIN_SOURCE) && settings.continueWatchingApps.includes(source.id),
+  );
   return (
     <section class={styles.section} aria-label={t("continue.settings")}>
       <SettingsField title={t("home.continueWatching")} description={t("continue.hint")}>
@@ -67,6 +75,7 @@ export const ContinueWatchingSettings = ({ settings, actions, sources, message, 
               />
             ))}
           </div>
+          {jellyfin && <JellyfinSignIn settings={settings} actions={actions} active={active} />}
         </>
       )}
     </section>

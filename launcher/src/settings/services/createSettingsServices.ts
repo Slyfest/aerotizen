@@ -1,4 +1,6 @@
 import { needsWebGL } from "../../contracts/backgrounds";
+import { normalizeServer } from "../../platform/tizen/createJellyfinContinueWatchingProvider";
+import { createJellyfinQuickConnect } from "../../platform/tizen/createJellyfinQuickConnect";
 import type { LauncherPlatform, LauncherRuntime } from "../../platform/tizen/launcherRuntime";
 import { describeApp } from "../../shared/apps/appPresentation";
 import type { SettingsServices } from "../types";
@@ -26,6 +28,15 @@ export const createSettingsServices = (runtime: LauncherRuntime, platform: Launc
       }
       done({});
       return () => undefined;
+    },
+    startJellyfinSignIn(server, deviceId, update) {
+      // Created on use: the browser globals exist on the TV, not where services are unit tested.
+      const signIn = createJellyfinQuickConnect({
+        createRequest: () => new XMLHttpRequest(),
+        now: () => Date.now(),
+        timers: window,
+      });
+      return signIn(normalizeServer(server), deviceId, update);
     },
     applyBackground: () => runtime.applyBackground(),
     previewBackground: (preview) => platform.previewBackground(preview),

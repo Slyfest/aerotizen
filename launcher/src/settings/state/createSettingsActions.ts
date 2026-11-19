@@ -91,6 +91,7 @@ export const createSettingsActions = (
     setContinueWatching: (continueWatching) => commit({ continueWatching }),
     setContinueWatchingCoverArt: (continueWatchingCoverArt) => commit({ continueWatchingCoverArt }),
     setContinueWatchingHeadingVisible: (showContinueWatchingHeading) => commit({ showContinueWatchingHeading }),
+    setJellyfin: (patch) => commit(patch),
     toggleContinueApp(id) {
       const selected = settings.getSnapshot().continueWatchingApps;
       commit({

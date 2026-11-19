@@ -27,6 +27,7 @@ import type {
 } from "../contracts/preferences";
 import type { WeatherSnapshot } from "../contracts/status";
 import type { LauncherUpdateNotice } from "../contracts/updates";
+import type { QuickConnectState } from "../platform/tizen/createJellyfinQuickConnect";
 import type { MessageKey } from "../shared/i18n/catalogues";
 import type { Navigation } from "../shared/navigation/createNavigation";
 import type { MutableStore, Store } from "../shared/state/createStore";
@@ -61,6 +62,8 @@ export interface SettingsServices {
   previewBackground(preview: BackgroundPreview | null): void;
   readDeviceInfo(done: (info: DeviceInfo) => void): () => void;
   searchLocations(query: string, done: (results: WeatherLocation[] | null) => void): () => void;
+  /** Starts a Jellyfin Quick Connect sign-in; returns a function that stops it. */
+  startJellyfinSignIn(server: string, deviceId: string, update: (state: QuickConnectState) => void): () => void;
   useSamsungHome(): void;
   weather: Store<WeatherSnapshot>;
 }
@@ -90,6 +93,14 @@ export interface SettingsActions {
   setHomeCardColumns(columns: number): void;
   setHomeLayout(layout: SettingsValues["homeLayout"]): void;
   setInputsHeadingVisible(visible: boolean): void;
+  setJellyfin(
+    patch: Partial<
+      Pick<
+        SettingsValues,
+        "jellyfinServer" | "jellyfinDeviceId" | "jellyfinToken" | "jellyfinUserId" | "jellyfinUserName"
+      >
+    >,
+  ): void;
   setLiveTvVisible(visible: boolean): void;
   setLocation(location: WeatherLocation | null): void;
   setLocationVisible(visible: boolean): void;

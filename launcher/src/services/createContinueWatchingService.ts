@@ -284,7 +284,14 @@ export const createContinueWatchingService = ({
   };
   const selection = () => {
     const preferences = settings.getSnapshot();
-    return JSON.stringify([preferences.continueWatching, preferences.continueWatchingApps]);
+    return JSON.stringify([
+      preferences.continueWatching,
+      preferences.continueWatchingApps,
+      // Jellyfin details decide what the Moonfin feed can read.
+      preferences.jellyfinServer,
+      preferences.jellyfinToken,
+      preferences.jellyfinUserId,
+    ]);
   };
   const watchArtwork = (kind: "backdrop" | "poster", item: ContinueItem, show: (result: ContinueArtwork) => void) => {
     const watch = kind === "backdrop" ? artwork?.watch : artwork?.watchPoster;

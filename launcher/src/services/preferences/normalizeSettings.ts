@@ -12,6 +12,8 @@ const choice = <T extends string>(value: unknown, options: readonly T[], fallbac
 
 const boolean = (value: unknown, fallback: boolean) => (typeof value === "boolean" ? value : fallback);
 const text = (value: unknown, fallback: string) => (typeof value === "string" && value.trim() ? value : fallback);
+// Free text that may be cleared, kept to a sane length.
+const field = (value: unknown, limit: number) => (typeof value === "string" ? value.trim().slice(0, limit) : "");
 const ids = (value: unknown, limit = Infinity): string[] =>
   Array.isArray(value)
     ? [
@@ -118,6 +120,11 @@ export const normalizeSettings = (
     continueWatchingCoverArt: boolean(data.continueWatchingCoverArt, defaults.continueWatchingCoverArt),
     showContinueWatchingHeading: boolean(data.showContinueWatchingHeading, defaults.showContinueWatchingHeading),
     showInputsHeading: boolean(data.showInputsHeading, defaults.showInputsHeading),
+    jellyfinServer: field(data.jellyfinServer, 300),
+    jellyfinDeviceId: field(data.jellyfinDeviceId, 80),
+    jellyfinToken: field(data.jellyfinToken, 200),
+    jellyfinUserId: field(data.jellyfinUserId, 80),
+    jellyfinUserName: field(data.jellyfinUserName, 120),
     showLiveTv: boolean(data.showLiveTv, defaults.showLiveTv),
     hideDisconnectedHdmi: boolean(data.hideDisconnectedHdmi, defaults.hideDisconnectedHdmi),
     hdmiKeepVisible: dictionary<boolean>(data.hdmiKeepVisible, "boolean"),
