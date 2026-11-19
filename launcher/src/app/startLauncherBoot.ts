@@ -1,5 +1,6 @@
 import type { LauncherStartup } from "../contracts/diagnostics";
 import type { LauncherRuntime } from "../platform/tizen/launcherRuntime";
+import { greet } from "../sounds/navigationSounds";
 
 type BootRuntime = Pick<
   LauncherRuntime,
@@ -28,6 +29,11 @@ type BootHost = Pick<
 
 const APP_REPORT_DEBOUNCE_MS = 1500;
 const STARTUP_REPORT_DELAY_MS = 1500;
+// Long enough for a soundbar on HDMI ARC to wake up, so the greeting is not cut off.
+const GREETING_DELAY_MS = 2000;
+// Quick-start standby keeps the launcher in memory, so turning the TV on is not a fresh start.
+// Coming back after this long hidden is treated as the TV turning on.
+const WAKE_AFTER_HIDDEN_MS = 20 * 60 * 1000;
 
 export const startLauncherBoot = (host: BootHost, runtime: BootRuntime, startup: LauncherStartup) => {
   const { document } = host;
@@ -37,6 +43,8 @@ export const startLauncherBoot = (host: BootHost, runtime: BootRuntime, startup:
   let refreshTimer: number | undefined;
   let appReportTimer: number | undefined;
   let startupReportTimer: number | undefined;
+  let greetingTimer: number | undefined;
+  let hiddenAt: number | undefined;
   let frame: number | undefined;
   let unsubscribeApps: (() => void) | undefined;
   let unsubscribeSettings: (() => void) | undefined;
@@ -54,11 +62,26 @@ export const startLauncherBoot = (host: BootHost, runtime: BootRuntime, startup:
       }
     }, 0);
   };
+  const scheduleGreeting = () => {
+    host.clearTimeout(greetingTimer);
+    greetingTimer = host.setTimeout(() => {
+      greetingTimer = undefined;
+      if (!document.hidden) {
+        greet();
+      }
+    }, GREETING_DELAY_MS);
+  };
   const onVisibility = () => {
-    if (!document.hidden) {
-      clock.tick();
-      refreshAppsOnReturn();
+    if (document.hidden) {
+      hiddenAt = Date.now();
+      return;
     }
+    clock.tick();
+    refreshAppsOnReturn();
+    if (hiddenAt !== undefined && Date.now() - hiddenAt >= WAKE_AFTER_HIDDEN_MS) {
+      scheduleGreeting();
+    }
+    hiddenAt = undefined;
   };
   const onInventory = () => {
     if (!settings.getSnapshot().homeInitialized) {
@@ -89,6 +112,9 @@ export const startLauncherBoot = (host: BootHost, runtime: BootRuntime, startup:
     startupReportTimer = host.setTimeout(() => {
       homewatch.reportStartup(startup.trace);
     }, STARTUP_REPORT_DELAY_MS);
+    // Greet when the launcher starts (the TV turning on). Only with the Aurora theme; if the TV
+    // blocks sound before a button press, the greeting waits for the first press.
+    scheduleGreeting();
     startup.mark("apps-requested");
     unsubscribeApps = apps.subscribe(onInventory);
     discoveryStarted = true;
@@ -115,6 +141,7 @@ export const startLauncherBoot = (host: BootHost, runtime: BootRuntime, startup:
     host.clearTimeout(refreshTimer);
     host.clearTimeout(appReportTimer);
     host.clearTimeout(startupReportTimer);
+    host.clearTimeout(greetingTimer);
     unsubscribeApps?.();
     unsubscribeSettings?.();
   };

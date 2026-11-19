@@ -39,6 +39,8 @@ export interface UiSoundOptions {
 }
 
 export interface UiSounds {
+  /** Whether sound can be heard right now: false until the TV allows audio (often the first key press). */
+  canPlay(): boolean;
   configure(options: Partial<UiSoundOptions>): void;
   dispose(): void;
   play(sound: UiSound, where?: UiSoundContext): void;
@@ -203,6 +205,10 @@ export const createUiSounds = (browser: AudioWindow, initial: UiSoundOptions): U
   };
 
   return {
+    canPlay() {
+      const audio = ensure();
+      return !!audio && audio.state === "running";
+    },
     play(sound, where = {}) {
       if (!options.enabled || options.volume <= 0) {
         return;
