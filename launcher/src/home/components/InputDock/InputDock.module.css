@@ -49,4 +49,13 @@
       vertical-align: top;
     }
   }
+
+  /* Aurora: no dock panel, just a row of cards and chips. */
+  [data-theme="aurora"] & {
+    --input-dock-spacing: 20px;
+
+    align-items: center;
+    flex-wrap: wrap;
+    padding: 8px 0;
+  }
 }

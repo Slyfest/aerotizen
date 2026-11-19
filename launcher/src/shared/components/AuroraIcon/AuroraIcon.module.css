@@ -1,0 +1,71 @@
+.tile {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  /* Icons sit at the same height on every tile; a second line of name grows downwards. */
+  justify-content: flex-start;
+  padding-top: 25%;
+  border-radius: inherit;
+  color: #fff;
+  overflow: hidden;
+
+  [data-theme="aurora"] & {
+    display: flex;
+  }
+}
+
+.focus {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  opacity: 0;
+  transition: opacity var(--motion-duration-focus) ease-out;
+
+  [data-focused="true"] & {
+    opacity: 1;
+  }
+}
+
+.glyph {
+  position: relative;
+  z-index: 1;
+  width: 34%;
+  height: auto;
+  flex: 0 0 auto;
+}
+
+/* Names get up to two lines before they are cut short, so most titles fit whole. */
+.label {
+  position: relative;
+  z-index: 1;
+  display: -webkit-box;
+  max-width: 84%;
+  margin-top: 8%;
+  overflow: hidden;
+  font-size: calc(var(--app-card-size, 300px) * 0.075);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  text-align: center;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.25);
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.badge {
+  justify-content: center;
+  padding-top: 0;
+}
+
+.badge .glyph {
+  width: 56%;
+  height: 56%;
+  margin-top: 0;
+}

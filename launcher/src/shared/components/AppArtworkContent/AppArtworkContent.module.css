@@ -84,3 +84,9 @@
   height: var(--app-icon-size);
   margin-bottom: var(--app-icon-gap);
 }
+
+/* Aurora draws its own icon over the tile; hide the stock artwork and fallback under it. */
+[data-theme="aurora"] .content[data-aurora-icon="true"] > .image,
+[data-theme="aurora"] .content[data-aurora-icon="true"] > [data-app-fallback] {
+  visibility: hidden;
+}

@@ -17,10 +17,20 @@ const NETWORK_ICONS = {
   wifiLow: WifiLow,
 } as const;
 
-export const NetworkStatus = ({ status }: { status: StatusStores }) => {
+// onlyWhenOffline keeps the header quiet while connected and still warns when the network drops.
+export const NetworkStatus = ({
+  status,
+  onlyWhenOffline = false,
+}: {
+  status: StatusStores;
+  onlyWhenOffline?: boolean;
+}) => {
   const { t } = useTranslation();
   const reading = useStore(status.network);
   const { kind, strength } = reading;
+  if (onlyWhenOffline && kind !== "offline") {
+    return null;
+  }
   return (
     <Icon
       icon={NETWORK_ICONS[getNetworkPresentation(reading).symbol]}

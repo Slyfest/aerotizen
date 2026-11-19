@@ -73,7 +73,7 @@ export const normalizeSettings = (
     home: home === null ? null : validHome,
     theme: choice(
       data.theme,
-      ["classic", "glass", "pop", "frost", "gloss", "amethyst", "mint", "halo", "retro"],
+      ["classic", "glass", "pop", "frost", "gloss", "amethyst", "mint", "halo", "retro", "aurora"],
       defaults.theme,
     ),
     automaticReturn: boolean(data.automaticReturn, defaults.automaticReturn),

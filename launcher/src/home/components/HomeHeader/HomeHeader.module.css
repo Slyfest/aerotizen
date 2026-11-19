@@ -205,3 +205,17 @@
     color: var(--header-tab-plate-text, var(--fg));
   }
 }
+
+/* Aurora: tabs lead on the left; status and settings close the row on the right. */
+.header[data-layout="aurora"] .tabs {
+  margin-left: 0;
+}
+
+.trailing {
+  flex: 0 0 auto;
+  margin-left: 26px;
+
+  .shortcut {
+    margin-right: 0;
+  }
+}

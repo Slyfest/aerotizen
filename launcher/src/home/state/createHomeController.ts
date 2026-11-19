@@ -1,8 +1,11 @@
 import { getAppGridColumns } from "../../shared/apps/appCardSizes";
+import { auroraAppFor } from "../../shared/components/AuroraIcon/auroraApps";
 import { getHomeLayout, usesHomeAppRail } from "../../shared/homeLayout";
 import { createInputScope } from "../../shared/input/createInputScope";
 import { focusControl } from "../../shared/navigation/focusControl";
 import { createStore } from "../../shared/state/createStore";
+import { playNavigationSound } from "../../sounds/navigationSounds";
+import type { UiRow } from "../../sounds/uiSounds";
 import { ADD_APPS_KEY, NETWORK_KEY } from "../homeControls";
 import type { HomeEnvironment, HomeMenuChoice, HomeState, Page } from "../types";
 
@@ -13,6 +16,8 @@ import { createProgrammeMemory } from "./programmeMemory";
 
 const SHORTCUT_KEYS = ["gear", "samsung-home-shortcut"] as const;
 const TAB_KEYS = ["home-tab", "apps-tab"] as const;
+// Aurora puts the tabs first and settings last, without the Samsung Home shortcut.
+const AURORA_HEADER_KEYS = ["home-tab", "apps-tab", "gear"] as const;
 // Reserve 16px for the focus outline beyond the 112px top and 80px bottom fades.
 const TOP_SCROLL_CLEARANCE = 128;
 const BOTTOM_SCROLL_CLEARANCE = 96;
@@ -27,6 +32,39 @@ const APP_MENU_CHOICES = {
 } as const;
 
 type Rows = readonly (readonly string[])[];
+
+const SAMSUNG_HOME_KEY = "samsung-home-shortcut";
+const isAppKey = (key: string) => key.startsWith("app:") || key === ADD_APPS_KEY || key === SAMSUNG_HOME_KEY;
+
+const soundRow = (key: string): UiRow => {
+  if (isAppKey(key)) {
+    return "apps";
+  }
+  if (key.startsWith("continue:")) {
+    return "continue";
+  }
+  return key.startsWith("input:") ? "inputs" : "header";
+};
+
+// Where a key sits: its column picks the note and the stereo position. In a grid of apps (All apps,
+// or Home in rows of 3 or 5) each row down sits two notes lower, so moving down a column still
+// sounds like movement instead of repeating one note.
+const soundPlace = (rows: Rows, key: string) => {
+  const rowIndex = Math.max(
+    0,
+    rows.findIndex((items) => items.includes(key)),
+  );
+  const row = rows[rowIndex] || [];
+  const column = Math.max(0, row.indexOf(key));
+  const firstAppRow = rows.findIndex((items) => items.some(isAppKey));
+  const gridRow = isAppKey(key) && firstAppRow >= 0 ? rowIndex - firstAppRow : 0;
+  const width = Math.max(row.length, rows[firstAppRow]?.length || 0);
+  return {
+    row: soundRow(key),
+    step: column - gridRow * 2,
+    position: width > 1 ? column / (width - 1) : 0.5,
+  };
+};
 
 const getSelectedKey = (rows: Rows, selected: string, started: boolean) => {
   const first = rows[1]?.[0];
@@ -202,14 +240,19 @@ export const createHomeController = (
     const { page } = state.getSnapshot();
     const columns = getAppGridColumns(preferences.homeCardColumns, page);
     const appKeys = ids().map((id) => "app:" + id);
-    const all = page === "apps" ? [ADD_APPS_KEY, ...appKeys] : appKeys;
+    const aurora = preferences.theme === "aurora";
+    // Aurora moves the Samsung Home shortcut from the header into the All apps grid.
+    const appShortcuts = aurora ? [ADD_APPS_KEY, SAMSUNG_HOME_KEY] : [ADD_APPS_KEY];
+    const all = page === "apps" ? [...appShortcuts, ...appKeys] : appKeys;
     const rowLength = scrollApps() ? Math.max(1, all.length) : columns;
     const appRows = Array.from({ length: Math.ceil(all.length / rowLength) }, (_, index) =>
       all.slice(index * rowLength, (index + 1) * rowLength),
     );
     const shortcuts = preferences.showNetwork ? [...SHORTCUT_KEYS, NETWORK_KEY] : SHORTCUT_KEYS;
     const clockFirst = preferences.clockPosition === "start";
-    const allRows: (readonly string[])[] = [clockFirst ? [...TAB_KEYS, ...shortcuts] : [...shortcuts, ...TAB_KEYS]];
+    const standardHeader = clockFirst ? [...TAB_KEYS, ...shortcuts] : [...shortcuts, ...TAB_KEYS];
+    const headerRow = aurora ? AURORA_HEADER_KEYS : standardHeader;
+    const allRows: (readonly string[])[] = [headerRow];
     if (page === "apps") {
       allRows.push(...appRows);
       if (appKeys.length) {
@@ -333,6 +376,7 @@ export const createHomeController = (
   const endMove = () => {
     const draft = state.getSnapshot().draft;
     if (draft) {
+      playNavigationSound("drop");
       settings.update({ home: [...homeIds()] });
     }
     update({ moving: null, draft: null });
@@ -350,6 +394,12 @@ export const createHomeController = (
     focus();
   };
   const activate = (key: string) => {
+    if (key.startsWith("app:")) {
+      const title = runtime.apps.byId(key.slice(4))?.name;
+      playNavigationSound("open", { note: auroraAppFor(title)?.note, ...soundPlace(rows().allRows, key) });
+    } else {
+      playNavigationSound("select", soundPlace(rows().allRows, key));
+    }
     if (key === "gear") {
       endMove();
       runtime.settingsUi?.open();
@@ -404,6 +454,7 @@ export const createHomeController = (
     }
     update({ menu: null });
     if (choice.action === "move") {
+      playNavigationSound("pick");
       update({ moving: menu.id, draft: [...homeIds()] });
       env.showMoveInstructions();
       focus();
@@ -458,6 +509,7 @@ export const createHomeController = (
         const from = home.indexOf(current.moving);
         const step = code === K.UP || code === K.DOWN ? settings.getSnapshot().homeCardColumns : 1;
         const to = Math.max(0, Math.min(home.length - 1, from + delta * step));
+        playNavigationSound(to === from ? "edge" : "move", { row: "apps", step: to });
         update({ draft: moveItem(home, from, to, current.moving) });
         focus();
         return;
@@ -478,6 +530,7 @@ export const createHomeController = (
       }
       if (code === K.BACK || code === K.ESC) {
         if (current.page !== "home") {
+          playNavigationSound("back");
           showPage("home");
         }
         return;
@@ -511,6 +564,7 @@ export const createHomeController = (
       }
       const target = horizontal ? row : row + delta;
       if (target < 0 || target >= all.length) {
+        playNavigationSound("edge", soundPlace(all, current.selected));
         return;
       }
       const column = horizontal
@@ -532,6 +586,7 @@ export const createHomeController = (
       if (remembers) {
         moveHistory.moved(current.selected, next, direction);
       }
+      playNavigationSound(next === current.selected ? "edge" : "move", soundPlace(all, next));
       select(next, horizontal);
     });
   const keyup = (code: number) => {

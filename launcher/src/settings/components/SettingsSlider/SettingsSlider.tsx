@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-preact";
 
 import { useTranslation } from "../../../shared/i18n/useTranslation";
+import { playNavigationSound } from "../../../sounds/navigationSounds";
 import { SettingsControl } from "../SettingsControl/SettingsControl";
 
 import styles from "./SettingsSlider.module.css";
@@ -36,13 +37,20 @@ export const SettingsSlider = ({
   value,
 }: Props) => {
   const { t } = useTranslation();
+  const percent = max > min ? ((value - min) / (max - min)) * 100 : 0;
+  // Each step ticks on a note that rises with the value; pushing past either end bumps.
+  const adjust = (steps: number) => {
+    const atEnd = (steps < 0 && value <= min) || (steps > 0 && value >= max);
+    const fraction = Math.max(0, Math.min(1, percent / 100 + (steps > 0 ? 0.05 : -0.05)));
+    playNavigationSound(atEnd ? "edge" : "move", { row: "apps", step: Math.round(fraction * 9), position: fraction });
+    onAdjust(steps);
+  };
   const adjustWithPointer = useSliderInput({
     accelerate,
     active,
     focusKey,
-    onAdjust,
+    onAdjust: adjust,
   });
-  const percent = max > min ? ((value - min) / (max - min)) * 100 : 0;
   const accessibleLabel = ariaLabel ?? label;
   return (
     <SettingsControl

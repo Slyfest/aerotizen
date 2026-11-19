@@ -5,6 +5,8 @@ import type { HomeLayoutId } from "../../shared/homeLayout";
 import { useStore } from "../../shared/hooks/useStore";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import type { Direction } from "../../shared/navigation/createNavigation";
+import { playNavigationSound } from "../../sounds/navigationSounds";
+import type { UiRow } from "../../sounds/uiSounds";
 import { categories } from "../layout/categories";
 import type { SettingsInventorySnapshot } from "../types";
 
@@ -24,6 +26,18 @@ const SPACE_KEY = 32;
 const SIDEBAR_EDGE_TOLERANCE_PX = 64;
 const TEXT_SCROLL_STEP_PX = 160;
 const FIELD_CONTROLS_SELECTOR = "[data-settings-field-controls], [data-settings-field-details]";
+
+// Settings lists run top to bottom, so notes fall as focus goes down and stereo follows the
+// control's place on screen. The sidebar sits an octave below the options beside it.
+const soundAt = (element: HTMLElement | null | undefined, row: UiRow) => {
+  if (!element) {
+    return { row };
+  }
+  const box = element.getBoundingClientRect();
+  const width = window.innerWidth || 1920;
+  const height = window.innerHeight || 1080;
+  return { row, step: -Math.round((box.top / height) * 8), position: (box.left + box.width / 2) / width };
+};
 
 export const useSettingsNavigation = (
   active: boolean,
@@ -142,8 +156,10 @@ export const useSettingsNavigation = (
         if (!currentDrawer.expanded) {
           event.preventDefault();
           if (code === K.BACK || code === K.ESC) {
+            playNavigationSound("back");
             bridge.close();
           } else if (code === K.UP || code === K.DOWN) {
+            const before = navigation.getSnapshot();
             flushSync(() => {
               navigation.move(code === K.UP ? "up" : "down");
               const next = categories.find((item) => navigation.getSnapshot() === "section:" + item.id);
@@ -151,12 +167,16 @@ export const useSettingsNavigation = (
                 drawer.set({ category: next.id, expanded: false });
               }
             });
+            const moved = navigation.getSnapshot() !== before;
+            playNavigationSound(moved ? "move" : "edge", soundAt(navigation.current(), "continue"));
           } else if (current?.id === "escape") {
             if (code === K.ENTER || code === SPACE_KEY) {
+              playNavigationSound("select", soundAt(current, "continue"));
               current.click();
             }
           } else if (code === into || code === K.ENTER || code === SPACE_KEY) {
             const focusedCategory = categories.find((item) => current?.dataset.key === "section:" + item.id);
+            playNavigationSound("select", soundAt(current, "continue"));
             flushSync(() => drawer.set({ category: focusedCategory?.id ?? currentDrawer.category, expanded: true }));
           }
           return;
@@ -175,6 +195,7 @@ export const useSettingsNavigation = (
             (current.dataset.key === "settings-close" && !navigation.firstKey(panes.get(currentDrawer.category))));
         if (code === K.BACK || code === K.ESC || leavesPane) {
           event.preventDefault();
+          playNavigationSound("back");
           flushSync(() => drawer.set({ ...currentDrawer, expanded: false }));
           return;
         }
@@ -182,6 +203,7 @@ export const useSettingsNavigation = (
         const acceptsSpace = role === "button" || role === "switch";
         if (code === K.ENTER || (code === SPACE_KEY && acceptsSpace)) {
           event.preventDefault();
+          playNavigationSound("select", soundAt(current, "apps"));
           current?.click();
           return;
         }
@@ -196,6 +218,7 @@ export const useSettingsNavigation = (
             return;
           }
           const scrollTop = scroll?.scrollTop ?? 0;
+          const before = navigation.getSnapshot();
           flushSync(() => {
             navigation.move(direction);
             if (code === K.DOWN && scroll && navigation.current() === current) {
@@ -207,6 +230,8 @@ export const useSettingsNavigation = (
               drawer.set({ ...currentDrawer, expanded: false });
             }
           });
+          const moved = navigation.getSnapshot() !== before;
+          playNavigationSound(moved ? "move" : "edge", soundAt(navigation.current(), "apps"));
         }
       },
     });

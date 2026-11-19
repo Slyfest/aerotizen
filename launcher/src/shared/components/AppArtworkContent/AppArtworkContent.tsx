@@ -2,6 +2,8 @@ import type { AppPresentation } from "../../../contracts/launcher";
 import type { useImageSequence } from "../../hooks/useImageSequence";
 import type { AppFallbackVariant } from "../AppFallback/AppFallback";
 import { AppFallback } from "../AppFallback/AppFallback";
+import { auroraAppFor } from "../AuroraIcon/auroraApps";
+import { AuroraIcon } from "../AuroraIcon/AuroraIcon";
 
 import styles from "./AppArtworkContent.module.css";
 
@@ -28,12 +30,15 @@ export const AppArtworkContent = ({
     size.widthPx > size.heightPx &&
     size.widthPx <= Math.ceil(size.heightPx * MAX_BANNER_ASPECT_RATIO);
   const compact = packageIcon && !banner && !(large && size.widthPx === size.heightPx);
+  // Tiles and badges get Aurora's own icon when one exists for this app.
+  const aurora = auroraAppFor(presentation.title);
   return (
     <div
       class={styles.content + " " + styles[variant] + (compact ? " " + styles.compact : "")}
       data-app-artwork-kind={compact ? "icon" : "artwork"}
+      data-aurora-icon={aurora ? "true" : undefined}
     >
-      {banner && (
+      {banner && !aurora && (
         <div data-app-artwork-backdrop>
           <div class={styles.edge}>
             <img class={styles.topEdge} alt="" src={artwork.src} />
@@ -57,6 +62,7 @@ export const AppArtworkContent = ({
           onError={artwork.onError}
         />
       ) : null}
+      {aurora ? <AuroraIcon app={aurora} title={presentation.title} badge={variant === "badge"} /> : null}
       <AppFallback title={presentation.title} hidden={artwork.loaded && !compact} variant={variant} compact={compact} />
     </div>
   );
