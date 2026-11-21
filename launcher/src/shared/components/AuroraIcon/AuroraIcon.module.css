@@ -11,9 +11,7 @@
   justify-content: flex-start;
   padding-top: 25%;
   border-radius: inherit;
-  color: rgba(244, 245, 247, 0.86);
-  overflow: hidden;
-  transition: color var(--motion-duration-focus) ease-out;
+  color: rgb(244, 245, 247);
 
   [data-theme="aurora"] & {
     display: flex;
@@ -26,16 +24,37 @@
   right: 0;
   bottom: 0;
   left: 0;
+  border-radius: inherit;
   opacity: 0;
   transition: opacity var(--motion-duration-focus) ease-out;
+  will-change: opacity;
 
   [data-focused="true"] & {
     opacity: 1;
   }
 }
 
-[data-focused="true"] .tile {
-  color: #fff;
+/* Glyph and name: 86% at rest, full on focus. Opacity rather than colour, so the TV only re-blends. */
+.content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  opacity: 0.86;
+  transition: opacity var(--motion-duration-focus) ease-out;
+  will-change: opacity;
+
+  [data-focused="true"] & {
+    opacity: 1;
+  }
+}
+
+.badge .content {
+  height: 100%;
+  justify-content: center;
+  opacity: 1;
 }
 
 .glyph {
@@ -66,6 +85,7 @@
 
 .badge {
   justify-content: center;
+  align-items: stretch;
   padding-top: 0;
 }
 

@@ -1,6 +1,7 @@
 import type { BackgroundGraphics, BackgroundScene } from "../../contracts/backgrounds";
 import { needsWebGL } from "../../contracts/backgrounds";
 import { useStore } from "../../shared/hooks/useStore";
+import { BlobCanvas } from "../BlobCanvas/BlobCanvas";
 import { blob } from "../scenes";
 import { StageBackground } from "../StageBackground/StageBackground";
 import { StripesBackground } from "../StripesBackground/StripesBackground";
@@ -48,9 +49,12 @@ export const BackgroundSceneView = ({ scene, speed, webGL, reportWebGL, performa
                   top: spot.top,
                   width: spot.size,
                   height: spot.size,
-                  background: blob(color),
+                  // Still blobs (performance mode) are painted once, so a plain gradient is fine.
+                  background: performanceMode ? blob(color) : undefined,
                 }}
-              />
+              >
+                {performanceMode ? null : <BlobCanvas color={color} size={spot.size} />}
+              </div>
             );
           })}
           {scene.stars && !performanceMode && (

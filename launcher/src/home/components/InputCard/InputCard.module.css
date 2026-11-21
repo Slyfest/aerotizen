@@ -468,3 +468,84 @@
     background: currentColor;
   }
 }
+
+/* Aurora: the resting and focused looks are two pre-painted layers that cross-fade, and text
+   brightens with opacity, so moving focus never redraws the card. The border is drawn inside each
+   layer, over the card's transparent 2px border, so the geometry is unchanged. */
+body[data-theme="aurora"] .card,
+body[data-theme="aurora"] .card[data-focused="true"] {
+  overflow: visible;
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+}
+
+body[data-theme="aurora"] .card::before,
+body[data-theme="aurora"] .card::after {
+  content: "";
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  bottom: -2px;
+  left: -2px;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  transition: opacity var(--motion-duration-focus) ease-out;
+  will-change: opacity;
+}
+
+body[data-theme="aurora"] .card::before {
+  background: var(--input-card-surface);
+  box-shadow:
+    inset 0 0 0 2px var(--input-card-border),
+    var(--input-card-shadow);
+}
+
+body[data-theme="aurora"] .card[data-disconnected="true"]::before {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--input-empty-border, rgba(255, 255, 255, 0.12));
+}
+
+body[data-theme="aurora"] .card::after {
+  background: var(--input-focus-surface);
+  box-shadow:
+    inset 0 0 0 2px var(--input-focus-border),
+    var(--input-focus-shadow);
+  opacity: 0;
+}
+
+body[data-theme="aurora"] .card[data-focused="true"]::before {
+  opacity: 0;
+}
+
+body[data-theme="aurora"] .card[data-focused="true"]::after {
+  opacity: 1;
+}
+
+/* Text keeps its focused colour and is dimmed to its resting shade at rest. */
+body[data-theme="aurora"] .card .icon,
+body[data-theme="aurora"] .card .label {
+  --input-text: var(--input-focus-text);
+  --input-subtitle-text: var(--input-focus-subtitle-text);
+  --input-icon-text: var(--input-focus-text);
+}
+
+body[data-theme="aurora"] .card .subtitle {
+  opacity: 0.86;
+  transition: opacity var(--motion-duration-focus) ease-out;
+  will-change: opacity;
+}
+
+body[data-theme="aurora"] .card[data-disconnected="true"] .icon,
+body[data-theme="aurora"] .card[data-disconnected="true"] .label {
+  opacity: 0.78;
+  transition: opacity var(--motion-duration-focus) ease-out;
+  will-change: opacity;
+}
+
+body[data-theme="aurora"] .card[data-focused="true"] .subtitle,
+body[data-theme="aurora"] .card[data-focused="true"] .icon,
+body[data-theme="aurora"] .card[data-focused="true"] .label {
+  opacity: 1;
+}

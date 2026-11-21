@@ -13,20 +13,22 @@ export const AuroraIcon = ({ app, title, badge = false }: { app: AuroraApp; titl
   >
     {/* The app's colour sits on top and fades in only when the tile is focused (always on badges). */}
     <div class={styles.focus} style={{ background: auroraFocusBackground(app) }} />
-    <svg
-      class={styles.glyph}
-      viewBox="0 0 64 64"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="4"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-    >
-      {(AURORA_GLYPHS[app.glyph] || []).map(([Tag, attrs], index) => (
-        <Tag key={index} {...attrs} />
-      ))}
-    </svg>
-    {/* Our icons describe what an app does, so the name says which app it is. */}
-    {badge ? null : <span class={styles.label}>{app.label || title.split(" - ")[0]}</span>}
+    <div class={styles.content}>
+      <svg
+        class={styles.glyph}
+        viewBox="0 0 64 64"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="4"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        {(AURORA_GLYPHS[app.glyph] || []).map(([Tag, attrs], index) => (
+          <Tag key={index} {...attrs} />
+        ))}
+      </svg>
+      {/* Our icons describe what an app does, so the name says which app it is. */}
+      {badge ? null : <span class={styles.label}>{app.label || title.split(" - ")[0]}</span>}
+    </div>
   </div>
 );

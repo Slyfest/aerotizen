@@ -29,14 +29,15 @@ body[data-theme="aurora"] {
   --home-card-radius: 32px;
   --home-card-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 14px 30px rgba(0, 0, 0, 0.3);
-  --home-card-focus-shadow-top:
-    0 0 0 4px var(--home-card-focus-ring), 0 0 48px var(--app-tint, rgba(var(--focus-glow-rgb), 0.45)),
-    0 30px 60px rgba(0, 0, 0, 0.5);
+  /* Focused cards keep their resting shadow; the ring and glow are drawn by the halo layer (AppCard.module.css). */
+  --home-card-focus-shadow-top: var(--home-card-shadow);
   --home-card-focus-gap: transparent;
   --home-card-focus-ring: rgba(244, 245, 247, 0.92);
-  --home-card-focus-shadow:
-    0 0 0 4px var(--home-card-focus-ring), 0 0 48px var(--app-tint, rgba(var(--focus-glow-rgb), 0.45)),
-    0 30px 60px rgba(0, 0, 0, 0.5);
+  --home-card-focus-shadow: var(--home-card-shadow);
+  /* The app row's scroll area ends ~13px above a focused tile, so an all-round glow is sliced off
+     in a straight line there. This lift shadow is pulled in (-12px) and pushed down (32px) so it
+     reaches only ~4px above the tile, while still spreading 36px to the sides and below. */
+  --aurora-focus-halo: 0 0 0 4px var(--home-card-focus-ring), 0 32px 48px -12px rgba(0, 0, 0, 0.6);
   --home-card-focus-transform: scale(1.06);
   --home-card-move-shadow:
     0 0 0 4px #f5b44a, 0 0 60px var(--app-tint, rgba(245, 180, 74, 0.4)), 0 44px 70px rgba(0, 0, 0, 0.6);
@@ -51,7 +52,10 @@ body[data-theme="aurora"] {
   --continue-card-radius: 20px;
   --continue-badge-radius: 999px;
   --continue-title-text: #f4f5f7;
-  --continue-focus-shadow:
+  /* Focused Continue Watching cards keep their resting look; ring, glow and the brighter label are
+     separate pre-painted layers that fade in (ContinueWatchingCard.module.css). */
+  --continue-focus-shadow: var(--continue-shadow);
+  --aurora-continue-halo:
     inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 0 0 4px rgba(244, 245, 247, 0.92), 0 0 40px rgba(255, 255, 255, 0.18),
     0 26px 52px rgba(0, 0, 0, 0.45);
   --continue-focus-label-surface: rgba(255, 255, 255, 0.16);
@@ -228,8 +232,8 @@ body[data-theme="aurora"] {
   --home-card-focus-ring: #15151b;
   --input-subtitle-text: rgba(201, 205, 212, 0.95);
   --settings-subtitle: rgba(201, 205, 212, 0.85);
-  --home-card-focus-shadow-top:
-    0 0 0 4px var(--home-card-focus-gap), 0 0 0 7px var(--home-card-focus-ring), 0 30px 60px rgba(0, 0, 0, 0.35);
+  --aurora-focus-halo:
+    0 0 0 4px var(--home-card-focus-gap), 0 0 0 7px var(--home-card-focus-ring), 0 32px 48px -12px rgba(0, 0, 0, 0.4);
   --clock-text: #15151b;
   --clock-shadow: none;
   --clock-minimal-text: #15151b;

@@ -55,6 +55,31 @@
   }
 }
 
+/* Aurora: the focus ring and glow live on their own pre-painted layer that only fades, and the card
+   keeps its resting shadow, so moving focus is opacity and transform alone: no repaint on the TV. */
+[data-theme="aurora"] .home {
+  overflow: visible;
+}
+
+[data-theme="aurora"] .home::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  border-radius: inherit;
+  box-shadow: var(--aurora-focus-halo);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--motion-duration-focus) ease-out;
+  will-change: opacity;
+}
+
+[data-theme="aurora"] .home[data-focused="true"]:not([data-moving="true"])::before {
+  opacity: 1;
+}
+
 .choice {
   display: block;
   width: 100%;

@@ -90,3 +90,8 @@
 [data-theme="aurora"] .content[data-aurora-icon="true"] > [data-app-fallback] {
   visibility: hidden;
 }
+
+/* Aurora tiles draw their own rounded shapes, so no rounded clip (and no mask layer) is needed. */
+[data-theme="aurora"] .content[data-aurora-icon="true"] {
+  overflow: visible;
+}

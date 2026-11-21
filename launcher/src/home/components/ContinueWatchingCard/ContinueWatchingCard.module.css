@@ -215,3 +215,71 @@
   height: 100%;
   background: var(--focus);
 }
+
+/* Aurora: moving focus only fades pre-painted layers and lifts the card, so the TV never redraws the
+   card and its artwork. The card no longer clips; the artwork and label round their own corners. */
+body[data-theme="aurora"] .card {
+  overflow: visible;
+}
+
+body[data-theme="aurora"] .card::before,
+body[data-theme="aurora"] .card .label::before,
+body[data-theme="aurora"] .card .label::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  transition: opacity var(--motion-duration-focus) ease-out;
+  will-change: opacity;
+}
+
+body[data-theme="aurora"] .card::before {
+  box-shadow: var(--aurora-continue-halo);
+  opacity: 0;
+}
+
+body[data-theme="aurora"] .card .artwork {
+  overflow: hidden;
+  border-radius: var(--continue-card-radius) var(--continue-card-radius) 0 0;
+}
+
+body[data-theme="aurora"] .card .label {
+  position: relative;
+  border-radius: 0 0 var(--continue-card-radius) var(--continue-card-radius);
+  background: none;
+}
+
+body[data-theme="aurora"] .card .label::before {
+  background: var(--continue-label-surface);
+}
+
+body[data-theme="aurora"] .card .label::after {
+  background: var(--continue-focus-label-surface);
+  opacity: 0;
+}
+
+body[data-theme="aurora"] .card .details {
+  position: relative;
+  z-index: 1;
+}
+
+body[data-theme="aurora"] .card .episode {
+  color: var(--continue-focus-episode-text);
+  opacity: 0.84;
+  transition: opacity var(--motion-duration-focus) ease-out;
+  will-change: opacity;
+}
+
+body[data-theme="aurora"] .card[data-focused="true"]::before,
+body[data-theme="aurora"] .card[data-focused="true"] .label::after,
+body[data-theme="aurora"] .card[data-focused="true"] .episode {
+  opacity: 1;
+}
+
+body[data-theme="aurora"] .card[data-focused="true"] .label::before {
+  opacity: 0;
+}
