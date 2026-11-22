@@ -304,7 +304,7 @@
   "continue.coverArtHint": "Mostrar pôsteres em vez de miniaturas com títulos.",
   "continue.chooseApps": "Os apps marcados abaixo vão aparecer em Continuar assistindo.",
   "apps.show": "Apps do início",
-  "continue.jellyfinHint": "O Moonfin lê a lista do seu servidor Jellyfin.",
+  "continue.jellyfinHint": "O Litefin e o Moonfin leem a lista do seu servidor Jellyfin.",
   "continue.jellyfinServer": "Servidor Jellyfin",
   "continue.jellyfinSignIn": "Entrar com Quick Connect",
   "continue.jellyfinSignOut": "Sair",

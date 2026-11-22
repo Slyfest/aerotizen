@@ -456,6 +456,8 @@ const APPS: Readonly<Record<string, AuroraApp>> = {
   spotify: app("bars", 150, 587.33),
   webvideocaster: app("cast", 72, 659.25, "Web Video Caster"),
   moonfin: app("library", 305, 783.99),
+  // Litefin replaced Moonfin on this TV, so it keeps Moonfin's library glyph and violet.
+  litefin: app("library", 305, 783.99),
   moonlight: app("controller", 262, 880),
   jellyfin: app("server", 290, 783.99),
   internet: app("globe", 230, 523.25),

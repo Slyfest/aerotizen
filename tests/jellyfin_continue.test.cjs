@@ -9,6 +9,7 @@ const { normalizeContinueItems } = loadTypeScript("launcher/src/services/continu
 
 const plain = (value) => JSON.parse(JSON.stringify(value));
 const moonfin = { id: "MoonfinApp.moonfin", name: "Moonfin", iconPath: "/icon.png", show: true };
+const litefin = { id: "LitefinApp.Litefin", name: "Litefin", iconPath: "/litefin.png", show: true };
 const episode = {
   Id: "ep1",
   Type: "Episode",
@@ -136,6 +137,7 @@ test("reads in-progress and next-up items for the signed-in user", () => {
     serverid: "srv",
     id: "ep1",
     type: "episode",
+    uid: "u1",
     seasonid: "season2",
     seriesid: "s1",
   });
@@ -186,4 +188,28 @@ test("cancelling aborts pending reads", () => {
   provider.cancel();
   assert.equal(requests[0].aborted, true);
   assert.equal(failed, true);
+});
+
+test("discovers Litefin too", () => {
+  const { provider } = harness();
+  assert.deepEqual(plain(provider.discover([litefin, { id: "other", name: "Spotify" }])), [
+    { id: litefin.id, name: "Litefin", icon: "/litefin.png", storeIds: ["jellyfin"], status: "Not selected" },
+  ]);
+});
+
+test("adds the owning profile to the launch data, which Litefin uses", () => {
+  const [record] = toFeedRecords(
+    "http://x",
+    [{ Id: "e1", Type: "Episode", SeriesName: "Show", ServerId: "srv", SeasonId: "s1", SeriesId: "show1" }],
+    "user-7",
+  );
+  // Litefin reads id, type, seriesid and uid; Moonfin reads serverid, seasonid and the rest.
+  assert.deepEqual(JSON.parse(record.payload), {
+    serverid: "srv",
+    id: "e1",
+    type: "episode",
+    uid: "user-7",
+    seasonid: "s1",
+    seriesid: "show1",
+  });
 });

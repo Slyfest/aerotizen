@@ -287,7 +287,7 @@ export const createContinueWatchingService = ({
     return JSON.stringify([
       preferences.continueWatching,
       preferences.continueWatchingApps,
-      // Jellyfin details decide what the Moonfin feed can read.
+      // Jellyfin details decide what the Litefin or Moonfin feed can read.
       preferences.jellyfinServer,
       preferences.jellyfinToken,
       preferences.jellyfinUserId,

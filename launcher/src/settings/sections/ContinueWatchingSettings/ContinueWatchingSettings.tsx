@@ -22,7 +22,7 @@ interface Props extends SettingsSectionProps {
 
 export const ContinueWatchingSettings = ({ settings, actions, sources, message, active, describeApp }: Props) => {
   const { t } = useTranslation();
-  // Moonfin's list comes from Jellyfin, so it needs the server details once it is chosen.
+  // Litefin's and Moonfin's lists come from Jellyfin, so it needs the server details once it is chosen.
   const jellyfin = sources.find(
     (source) => source.storeIds.includes(JELLYFIN_SOURCE) && settings.continueWatchingApps.includes(source.id),
   );

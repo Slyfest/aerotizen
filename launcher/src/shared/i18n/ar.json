@@ -304,7 +304,7 @@
   "continue.coverArtHint": "عرض الملصقات بدلًا من الصور المصغّرة مع العناوين.",
   "continue.chooseApps": "ستظهر التطبيقات المحددة أدناه في متابعة المشاهدة.",
   "apps.show": "تطبيقات الرئيسية",
-  "continue.jellyfinHint": "يقرأ Moonfin قائمته من خادم Jellyfin لديك.",
+  "continue.jellyfinHint": "يقرأ Litefin وMoonfin قائمتهما من خادم Jellyfin لديك.",
   "continue.jellyfinServer": "خادم Jellyfin",
   "continue.jellyfinSignIn": "تسجيل الدخول عبر Quick Connect",
   "continue.jellyfinSignOut": "تسجيل الخروج",

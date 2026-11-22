@@ -304,7 +304,7 @@
   "continue.coverArtHint": "Show posters instead of thumbnails with titles.",
   "continue.chooseApps": "The apps checked below will appear in Continue Watching.",
   "apps.show": "Apps on Home",
-  "continue.jellyfinHint": "Moonfin reads its list from your Jellyfin server.",
+  "continue.jellyfinHint": "Litefin and Moonfin read their list from your Jellyfin server.",
   "continue.jellyfinServer": "Jellyfin server",
   "continue.jellyfinSignIn": "Sign in with Quick Connect",
   "continue.jellyfinSignOut": "Sign out",

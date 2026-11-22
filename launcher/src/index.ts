@@ -234,7 +234,7 @@ const continueWatching =
         createRequest: () => new XMLHttpRequest(),
         timers: window,
       }),
-      // Before the Samsung provider, so Moonfin is read from Jellyfin rather than Samsung metadata.
+      // Before the Samsung provider, so Litefin and Moonfin are read from Jellyfin rather than Samsung metadata.
       createJellyfinContinueWatchingProvider({
         runtime,
         settings,

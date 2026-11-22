@@ -25,7 +25,7 @@ interface Props {
   settings: SettingsSnapshot;
 }
 
-// Moonfin's Continue Watching comes from Jellyfin. The user types only the server address; Quick
+// Litefin's and Moonfin's Continue Watching comes from Jellyfin. The user types only the server address; Quick
 // Connect shows a code they approve in Jellyfin on another device, so no key or password is typed.
 export const JellyfinSignIn = ({ settings, actions, active }: Props) => {
   const { t } = useTranslation();

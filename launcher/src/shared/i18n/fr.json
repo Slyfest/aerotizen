@@ -304,7 +304,7 @@
   "continue.coverArtHint": "Afficher des affiches au lieu de miniatures avec titres.",
   "continue.chooseApps": "Les applis cochées ci-dessous apparaîtront dans Continuer à regarder.",
   "apps.show": "Applis de l’accueil",
-  "continue.jellyfinHint": "Moonfin lit sa liste depuis votre serveur Jellyfin.",
+  "continue.jellyfinHint": "Litefin et Moonfin lisent leur liste depuis votre serveur Jellyfin.",
   "continue.jellyfinServer": "Serveur Jellyfin",
   "continue.jellyfinSignIn": "Se connecter avec Quick Connect",
   "continue.jellyfinSignOut": "Se déconnecter",

@@ -7,14 +7,15 @@ import { shortAppName } from "../../shared/apps/appNames";
 import { authorization } from "./createJellyfinQuickConnect";
 import type { LauncherRuntime } from "./launcherRuntime";
 
-// Continue Watching for Moonfin, read straight from the user's Jellyfin server.
+// Continue Watching for Jellyfin TV clients (Litefin, Moonfin), read straight from the user's Jellyfin server.
 //
-// Moonfin publishes its progress to Samsung's Smart Hub preview, which AeroTizen cannot read, so
-// this provider asks Jellyfin for in-progress and next-up items itself. Cards open Moonfin with
-// the same PAYLOAD launch data its own Smart Hub tiles use, so Moonfin jumps straight to the item.
+// Both publish their progress to Samsung's Smart Hub preview, which AeroTizen cannot read, so
+// this provider asks Jellyfin for in-progress and next-up items itself. Cards open the client with
+// the PAYLOAD launch data its own Smart Hub tiles use, so it jumps straight to the item. Both read
+// the same wrapper; each ignores the fields only the other one uses.
 
 export const JELLYFIN_STORE_ID = "jellyfin";
-const CLIENT_NAME = /moonfin/i;
+const CLIENT_NAME = /moonfin|litefin/i;
 const TIMEOUT_MS = 8_000;
 const MAX_RESPONSE_CHARACTERS = 4_000_000;
 const RESUME_LIMIT = 12;
@@ -90,7 +91,7 @@ const image = (server: string, itemId: string | undefined, type: string, tag: st
       encodeURIComponent(tag)
     : "";
 
-// Landscape artwork first, like Moonfin's own tiles: thumb, then backdrop, then the poster.
+// Landscape artwork first, like the clients' own tiles: thumb, then backdrop, then the poster.
 export const itemImage = (server: string, item: JellyfinItem) =>
   image(server, item.Id, "Thumb", item.ImageTags?.Thumb) ||
   image(server, item.SeriesId, "Thumb", item.SeriesThumbImageTag) ||
@@ -100,17 +101,21 @@ export const itemImage = (server: string, item: JellyfinItem) =>
   image(server, item.Id, "Primary", item.ImageTags?.Primary);
 
 /** Jellyfin items in the record shape the Continue Watching feed already understands. */
-export const toFeedRecords = (server: string, items: readonly JellyfinItem[]) =>
+export const toFeedRecords = (server: string, items: readonly JellyfinItem[], userId = "") =>
   items
     .filter((item) => item.Id && (item.Type === "Episode" || item.Type === "Movie"))
     .map((item) => {
       const episode = item.Type === "Episode";
-      // The same launch data Moonfin's Smart Hub tiles carry.
+      // The same launch data the clients' Smart Hub tiles carry. Moonfin uses serverid and seasonid;
+      // Litefin uses uid (the profile that owns the item) and resolves a series to its next episode.
       const action: Record<string, string> = {
         serverid: item.ServerId || "",
         id: item.Id || "",
         type: episode ? "episode" : "movie",
       };
+      if (userId) {
+        action.uid = userId;
+      }
       if (episode) {
         action.seasonid = item.SeasonId || "";
         action.seriesid = item.SeriesId || "";
@@ -251,7 +256,7 @@ export const createJellyfinContinueWatchingProvider = ({
         // Next Up is a bonus: if it fails, show what is in progress.
         getJson(nextUpUrl, auth, (nextError, nextUp) => {
           const all = [...items(resume), ...(nextError ? [] : items(nextUp))];
-          done(false, toFeedRecords(server, all));
+          done(false, toFeedRecords(server, all, userId));
         });
       });
     },

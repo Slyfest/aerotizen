@@ -304,7 +304,7 @@
   "continue.coverArtHint": "Показывать постеры вместо миниатюр с названиями.",
   "continue.chooseApps": "Отмеченные ниже приложения появятся в разделе «Продолжить просмотр».",
   "apps.show": "Приложения на главной",
-  "continue.jellyfinHint": "Moonfin берёт список с вашего сервера Jellyfin.",
+  "continue.jellyfinHint": "Litefin и Moonfin берут список с вашего сервера Jellyfin.",
   "continue.jellyfinServer": "Сервер Jellyfin",
   "continue.jellyfinSignIn": "Войти через Quick Connect",
   "continue.jellyfinSignOut": "Выйти",

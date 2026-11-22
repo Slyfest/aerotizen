@@ -304,7 +304,7 @@
   "continue.coverArtHint": "Mostra le locandine invece delle miniature con titolo.",
   "continue.chooseApps": "Le app selezionate qui sotto compariranno in Continua a guardare.",
   "apps.show": "App nella Home",
-  "continue.jellyfinHint": "Moonfin legge l’elenco dal tuo server Jellyfin.",
+  "continue.jellyfinHint": "Litefin e Moonfin leggono l’elenco dal tuo server Jellyfin.",
   "continue.jellyfinServer": "Server Jellyfin",
   "continue.jellyfinSignIn": "Accedi con Quick Connect",
   "continue.jellyfinSignOut": "Esci",
